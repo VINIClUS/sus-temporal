@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+from tests.fixtures.protocolo_avaliacao import CODIGO_LIMPO
 from tests.fixtures.reproducao_estragos import aberturas, estragado, estragado_na_abertura
 from tests.fixtures.reproducao_fluxo import (
     Fluxo,
@@ -208,7 +209,12 @@ def _do_interpretador(caminho: str) -> bool:
     return any(caminho == base or caminho.startswith(f"{base}/") for base in DO_INTERPRETADOR)
 
 
-def test_toda_abertura_da_reproducao_tem_uma_linha_na_varredura(fluxo: Fluxo) -> None:
+def test_toda_abertura_da_reproducao_tem_uma_linha_na_varredura(
+    fluxo: Fluxo, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # o hash do checkout sujo abriria os arquivos alterados, que não são leituras da cadeia
+    for modulo in ("reporting.reproduce", "rules.engine"):
+        monkeypatch.setattr(f"sustemporal.{modulo}.versao_codigo", lambda *_: CODIGO_LIMPO)
     destino = fluxo.mundo.raiz / "reproducao_auditada"
     with aberturas() as lidas:
         feita = reproduzir(fluxo, fluxo.configs["teste"], destino)

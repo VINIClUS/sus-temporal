@@ -459,7 +459,7 @@ LEITURAS: dict[str, Leitura] = {
     ),
     "codigo": Leitura(
         Raiz.CODIGO,
-        ("*.py", "*.pyc", "*.sql"),
+        ("*.py", "*.pyc", "*.sql", "uv.lock"),
         Origem.CODIGO,
         "o interpretador, as regras em SQL",
         "o clone",

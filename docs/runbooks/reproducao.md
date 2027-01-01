@@ -718,7 +718,7 @@ do split vem do manifesto).
 | `catalog/schemas/selecao_versoes.yaml` e `catalog/schemas/agregados_registro.yaml` | `validate` | o repositório | esquemas das saídas da validação; ilegível sai 2 |
 | `catalog/schemas/avaliacoes.yaml` e `catalog/schemas/evidencias.yaml` e `catalog/schemas/falhas.yaml` | `identidade_do_arquivo` | o repositório | leiaute esperado de cada saída comparada; ilegível sai 2 |
 | `<saida>/*` | o `ingest`, `derivar_protocolo`, `validate` e a avaliação refeitos | a própria reprodução | o que a reprodução grava e relê no destino novo |
-| `<clone>/*.py` e `<clone>/*.pyc` e `<clone>/*.sql` | o interpretador, as regras em SQL | o clone | versão do código e pacotes em `observacoes_do_ambiente` (observação) |
+| `<clone>/*.py` e `<clone>/*.pyc` e `<clone>/*.sql` e `<clone>/uv.lock` | o interpretador, as regras em SQL | o clone | versão do código e pacotes em `observacoes_do_ambiente` (observação) |
 | `<tmp>/tmp*` | o `ingest` refeito (descompressão do DBC) | o próprio processo | o conteúdo vem do bruto já conferido pelo SHA-256 |
 
 A varredura estraga cada linha de três jeitos, de verdade no mundo temporário (os catálogos do clone
@@ -771,7 +771,7 @@ Fora da varredura de danos, com o motivo:
 
 - `<raiz_manifestos>/aquisicao.jsonl.trava`: o conteúdo não conta, só a abertura do arquivo de trava
 - `<saida>/*`: o destino é novo e vazio (`reproduce_destino_nao_vazio`; que não se lista ou não se cria sai 2, `reproduce_destino_ilegivel`): nada de fora o estraga antes de a reprodução gravá-lo, e o que se perde durante a execução sai falha operacional (`reproduce_saida_ilegivel`)
-- `<clone>/*.py` e `<clone>/*.pyc` e `<clone>/*.sql`: é o código que roda: a instalação do pacote não é entrada da reprodução
+- `<clone>/*.py` e `<clone>/*.pyc` e `<clone>/*.sql` e `<clone>/uv.lock`: é o código que roda: a instalação do pacote não é entrada da reprodução
 - `<tmp>/tmp*`: temporário que o próprio processo grava e lê na mesma chamada
 
 Limites que ficam (T14-16 em `docs/PENDENCIAS.md`). Nenhum deles dá `IGUAL` falso: a diferença

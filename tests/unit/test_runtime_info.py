@@ -1,3 +1,4 @@
+import importlib.util
 import subprocess
 from pathlib import Path
 
@@ -191,5 +192,27 @@ def test_repositorio_aninhado_nao_rastreado_nao_gera_hash_parcial(tmp_path: Path
     _git_local(aninhado, "init", "-q")
     (aninhado / "a.py").write_text("A = 1\n", encoding="utf-8")
     versao = versao_codigo(raiz)
+    assert versao.sujo is True
+    assert versao.diff_sha256 is None
+
+
+def test_pacote_ignorado_dentro_de_outro_repositorio_nao_herda_o_commit_dele(
+    tmp_path: Path,
+) -> None:
+    raiz = _repositorio(tmp_path)
+    (raiz / ".gitignore").write_text(".venv/\n", encoding="utf-8")
+    _git_local(raiz, "add", ".gitignore")
+    _git_local(raiz, "commit", "-q", "-m", "ignora")
+    pacote = raiz / ".venv/lib/python3.12/site-packages/sustemporal"
+    pacote.mkdir(parents=True)
+    copia = pacote / "runtime_info.py"
+    copia.write_bytes((RAIZ / "src/sustemporal/runtime_info.py").read_bytes())
+    especificacao = importlib.util.spec_from_file_location("runtime_info_copiado", copia)
+    assert especificacao is not None
+    assert especificacao.loader is not None
+    modulo = importlib.util.module_from_spec(especificacao)
+    especificacao.loader.exec_module(modulo)
+    versao = modulo.versao_codigo()
+    assert versao.commit == "desconhecido"
     assert versao.sujo is True
     assert versao.diff_sha256 is None

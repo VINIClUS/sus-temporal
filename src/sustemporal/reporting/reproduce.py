@@ -269,9 +269,9 @@ def _observacoes(
 ) -> list[str]:
     do_ambiente = observacoes_do_ambiente(
         config_igual=hash_protocolo(config) == manifesto.config_hash,
-        codigo=versao_codigo(Path.cwd()),
+        codigo=versao_codigo(),
         congelado=manifesto.codigo,
-        pacotes=ambiente(Path.cwd()).pacotes,
+        pacotes=ambiente().pacotes,
         congelados=manifesto.ambiente.pacotes,
     )
     catalogos = observacoes_dos_catalogos(

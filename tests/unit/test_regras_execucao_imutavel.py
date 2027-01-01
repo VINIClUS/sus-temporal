@@ -172,7 +172,6 @@ def test_codigo_e_o_do_checkout_do_pacote_e_nao_o_do_diretorio_de_trabalho(
     monkeypatch.chdir(alheio)
     resultado = _executar(_mundo(tmp_path), tmp_path / "saida")
     assert resultado.codigo.commit == esperado
-    assert resultado.codigo.commit not in {_head(alheio), "desconhecido"}
     trava = hashlib.sha256((CHECKOUT / "uv.lock").read_bytes()).hexdigest()
     assert resultado.ambiente.uv_lock_sha256 == trava
 

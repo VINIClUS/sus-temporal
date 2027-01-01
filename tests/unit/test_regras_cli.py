@@ -1,6 +1,5 @@
 """Comando `sustemporal validate`: mesmo motor, só a política temporal muda (SINTETICO)."""
 
-import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -12,6 +11,7 @@ from sustemporal.contracts.experiment import RunResult
 from sustemporal.contracts.records import DatasetRef
 from sustemporal.contracts.temporal import SelecaoVersao
 from sustemporal.errors import ExitCode
+from sustemporal.hashing import sha256_arquivo
 from sustemporal.rules.entrada import EntradaValidacao
 from sustemporal.temporal.selector import selecionar_versao
 from tests.fixtures.regras_cenario import materializar, snapshot_vazio
@@ -151,10 +151,6 @@ def _seletor_corrigido(*argumentos: Any, **opcoes: Any) -> SelecaoVersao:
     return selecao.model_copy(update={"motivo": f"{selecao.motivo} texto_corrigido"})
 
 
-def _sha256(caminho: str) -> str:
-    return hashlib.sha256(Path(caminho).read_bytes()).hexdigest()
-
-
 def test_selecao_de_outra_execucao_nao_sobrescreve_a_da_primeira(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -166,11 +162,11 @@ def test_selecao_de_outra_execucao_nao_sobrescreve_a_da_primeira(
     texto = primeira.read_text(encoding="utf-8")
     selecoes = EntradaValidacao.model_validate_json(texto).selecoes
     assert selecoes is not None
-    antes = _sha256(selecoes.caminho)
+    antes = sha256_arquivo(Path(selecoes.caminho))
     monkeypatch.setattr("sustemporal.temporal.lote.selecionar_versao", _seletor_corrigido)
     assert cli.main(argumentos) == ExitCode.OK
     assert len(list(mundo.saida.glob("*/run_result.json"))) == 2
-    assert _sha256(selecoes.caminho) == antes
+    assert sha256_arquivo(Path(selecoes.caminho)) == antes
     reexecucao = ["validate", "--config", str(mundo.config), "--policy", "processamento"]
     reexecucao += ["--entrada", str(primeira), "--saida", str(tmp_path / "reexecucao")]
     assert cli.main(reexecucao) == ExitCode.OK

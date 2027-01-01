@@ -299,8 +299,7 @@ def test_pdf_sem_marcador_final_fica_em_quarentena(tmp_path: Path, conteudo: byt
 
 
 def test_pdf_com_marcador_final_e_obtido(tmp_path: Path) -> None:
-    conteudo = b"%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n"
-    observacao = fetch_source(_local(tmp_path, conteudo, FormatoArquivo.PDF), tmp_path / "store")
+    observacao = fetch_source(_local(tmp_path, _PDF, FormatoArquivo.PDF), tmp_path / "store")
     assert observacao.resultado is ResultadoTentativa.OBTIDO
 
 

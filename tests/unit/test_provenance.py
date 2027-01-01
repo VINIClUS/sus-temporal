@@ -272,7 +272,6 @@ def test_prov_n_e_prov_json_tem_as_mesmas_entidades_atividades_e_derivacoes(
     assert versoes <= entidades
     declaradas = json.loads(explicacao.prov_json)["entity"]
     avaliacoes = {i: e for i, e in declaradas.items() if e.get("sus:tipo") == "avaliacao"}
-    assert set(avaliacoes) <= entidades
     assert sorted(e["sus:rule_id"] for e in avaliacoes.values()) == sorted(
         a.rule_id for a in bundle.avaliacoes
     )

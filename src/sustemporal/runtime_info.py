@@ -97,6 +97,10 @@ def _hash_diferencas(raiz: Path) -> str | None:
 
 def versao_codigo(raiz: Path = RAIZ_DO_PACOTE) -> CodeVersion:
     commit = _git(raiz, "rev-parse", "HEAD")
+    proprio = str(Path(__file__).resolve())
+    # pacote copiado para dentro de outro repositório não herda o commit dele
+    if raiz == RAIZ_DO_PACOTE and _git(raiz, "ls-files", "--error-unmatch", "--", proprio) is None:
+        commit = None
     estado = _git(raiz, "status", "--porcelain", "--untracked-files=all")
     sujo = commit is None or estado is None or bool(estado)
     return CodeVersion(

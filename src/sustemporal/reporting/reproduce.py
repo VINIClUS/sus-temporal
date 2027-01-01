@@ -271,7 +271,7 @@ def _observacoes(
         config_igual=hash_protocolo(config) == manifesto.config_hash,
         codigo=versao_codigo(),
         congelado=manifesto.codigo,
-        pacotes=ambiente(Path.cwd()).pacotes,
+        pacotes=ambiente().pacotes,
         congelados=manifesto.ambiente.pacotes,
     )
     catalogos = observacoes_dos_catalogos(

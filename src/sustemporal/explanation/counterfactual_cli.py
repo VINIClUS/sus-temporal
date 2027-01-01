@@ -70,7 +70,6 @@ __all__ = [
 logger = logging.getLogger(__name__)
 
 ARQUIVO_RESULTADO = "contrafactual.json"
-_RAIZ_CODIGO = CATALOGO_OPERACOES.parents[1]
 _ROW_ID: TypeAdapter[str] = TypeAdapter(RowId)
 _RECUSAS = (
     ExecucaoNaoResolvida,
@@ -122,7 +121,7 @@ def _ler_catalogo(catalogo: Path, as_of: str | None) -> _CatalogoLido:
 def _identidade(catalogo_sha256: str, as_of: str | None) -> dict[str, object]:
     conteudo: dict[str, object] = {
         "catalogo_operacoes_sha256": catalogo_sha256,
-        "codigo": versao_codigo(_RAIZ_CODIGO).model_dump(mode="json"),
+        "codigo": versao_codigo().model_dump(mode="json"),
     }
     if as_of is not None:
         conteudo["competencia_as_of"] = as_of
